@@ -303,6 +303,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
       <button onclick="openClientRequest()">📝 Noter une demande client</button>
       <button class="secondary" onclick="openWaterReading()">💧 Relever pH / EC</button>
       <button class="secondary" onclick="openV27Assistant()">🧠 Assistant de la serre</button>
+      <button class="secondary" onclick="openCommercialAssistant()">🛒 Disponible &amp; Marché</button>
     </div>
   </div>
   <div class="card">
@@ -469,6 +470,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
 
 <section id="sales">
   <div class="row"><h2>Ventes & marges</h2><button class="fit" onclick="openSale()">＋ Vente</button></div>
+  <div class="card"><div class="row"><div><h3>🛒 Disponible &amp; Marché</h3><p class="small muted">Préparer les récoltes, les conditionnements et les prix. Brouillon local, aucune vente automatique.</p></div><button class="fit" onclick="openCommercialAssistant()">Ouvrir</button></div></div>
   <div class="grid3" id="salesMetrics"></div>
   <div class="toolbar">
     <button class="secondary" onclick="openCost()">＋ Ajouter un coût</button>
@@ -527,7 +529,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
 
   <div class="card">
     <div class="row"><h3>Mises à jour</h3><button class="secondary fit" onclick="checkForUpdate(true)">↻ Vérifier</button></div>
-    <div id="updateStatus" class="muted">Gestion Serre V25 · synchronisation sécurisée installée.</div>
+    <div id="updateStatus" class="muted">Gestion Serre V29.2 · assistant commercial local.</div>
   </div>
 
   <div class="card">
@@ -604,7 +606,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
    ========================================================= */
 
 // ---------- 1. CONFIGURATION / DONNÉES ----------
-const APP_VERSION = 29.1;
+const APP_VERSION = 29.2;
 const SCHEMA_VERSION = 29; // Correctif sans modification du format partagé
 const KEY = 'gestion_serre_v1';                // conservée pour garder les données existantes
 const LEGACY_KEY = 'en_o_des_cretes_v1';
@@ -1328,6 +1330,18 @@ function inventoryRows({applyFilters=true}={}){
     }
   }
   return [...byVariety.values()].sort((a,b)=>byText(a.species,b.species)||byText(a.name,b.name));
+}
+// V29.2 : transmettre uniquement un catalogue indicatif, sans modifier la base.
+function openCommercialAssistant(){
+  if(!cloud.session||!db){alert('Ouvre d’abord ta session Gestion Serre.');return;}
+  try{
+    const items=inventoryRows({applyFilters:false}).slice(0,500).map(r=>({
+      id:String(r.id),name:String(r.name),
+      qty:Number(r.qty)||0,chambers:[...r.locations.keys()].join(', ')
+    }));
+    sessionStorage.setItem('gs292-commercial-catalog',JSON.stringify({items,createdAt:new Date().toISOString()}));
+  }catch(e){try{sessionStorage.removeItem('gs292-commercial-catalog');}catch(_){}}
+  location.href='./assistant-commercial.html';
 }
 function inventoryPeriodChanged(){
   const period=getEl('inventoryPeriod')?.value||'all';
