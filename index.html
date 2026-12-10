@@ -604,7 +604,8 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
    ========================================================= */
 
 // ---------- 1. CONFIGURATION / DONNÉES ----------
-const APP_VERSION = 29;
+const APP_VERSION = 29.1;
+const SCHEMA_VERSION = 29; // Correctif sans modification du format partagé
 const KEY = 'gestion_serre_v1';                // conservée pour garder les données existantes
 const LEGACY_KEY = 'en_o_des_cretes_v1';
 const NAV_KEY = 'gestion_serre_current_view';
@@ -716,7 +717,7 @@ const DEFAULT_VARIETIES = [
 ].map(x=>{const v={id:x[0],name:x[1],species:x[2]};v.module=inferVarietyModule(v);return v;});
 
 const SEED = {
-  schemaVersion: APP_VERSION,
+  schemaVersion: SCHEMA_VERSION,
   greenhouse:{id:'g1',name:'Serre principale'},
   blocks: BLOCKS_DEFAULT,
   varieties: DEFAULT_VARIETIES,
@@ -840,7 +841,7 @@ function migrateCulture(c){
 function migrateData(raw){
   const x = raw && typeof raw==='object' ? clone(raw) : clone(SEED);
 
-  x.schemaVersion = APP_VERSION;
+  x.schemaVersion = SCHEMA_VERSION;
   x.greenhouse = x.greenhouse || clone(SEED.greenhouse);
   x.blocks = Array.isArray(x.blocks) ? x.blocks : clone(BLOCKS_DEFAULT);
 
@@ -933,7 +934,7 @@ function persist({message='Modification enregistrée',undo=true,render=true}={})
     const previous=localStorage.getItem(KEY);
     if(previous) localStorage.setItem(UNDO_KEY,previous);
   }
-  db.schemaVersion=APP_VERSION;
+  db.schemaVersion=SCHEMA_VERSION;
   localStorage.setItem(KEY,JSON.stringify(db));
   localStorage.setItem(SAVE_TIME_KEY,new Date().toISOString());
   if(render) renderAll();
@@ -4560,7 +4561,7 @@ function v29InputKey(event){if(event.key==='Enter'&&!event.shiftKey){event.preve
 const cloud={
   session:null,user:null,greenhouseId:'',greenhouseName:'Serre principale',
   role:'',team:[],activity:[],state:'login',message:'',syncing:false,
-  linked:false,syncTimer:null,syncSoonTimer:null,lastSync:'',hasConflicts:0,hasLegacyQueue:0,connecting:false
+  linked:false,syncTimer:null,syncSoonTimer:null,lastSync:'',hasConflicts:0,hasLegacyQueue:0,recoveryAudit:null,connecting:false
 };
 
 const ENTITY_COLLECTIONS={
@@ -4650,7 +4651,7 @@ function localSnapshotRecords(){
   });
   rows.push({
     entity_type:'app_meta',record_key:'main',
-    data:{greenhouse:cleanCloudData(db.greenhouse||SEED.greenhouse),schemaVersion:APP_VERSION}
+    data:{greenhouse:cleanCloudData(db.greenhouse||SEED.greenhouse),schemaVersion:SCHEMA_VERSION}
   });
   return rows;
 }
@@ -4703,12 +4704,90 @@ async function prepareV25Recovery(){
   cloud.hasLegacyQueue=old.length;
   cloud.hasConflicts=(await idbAll('conflicts')).length;
 }
+// V29.1 : acquittement local, uniquement sur égalité intégrale avec une fiche active du cloud.
+function syncOpMatchesRemote(op,r){
+  return !!(op&&r&&op.op==='upsert'&&r.deleted!==true&&
+    op.entity_type===r.entity_type&&String(op.record_key)===String(r.record_key)&&
+    op.data&&r.data&&typeof op.data==='object'&&typeof r.data==='object'&&
+    stableCloudJSON(op.data)===stableCloudJSON(r.data));
+}
+function syncRecoveryStatus(op,r){
+  return !r||r.deleted===true?'missing':syncOpMatchesRemote(op,r)?'identical':'different';
+}
+function recoveryHistoryKey(gid){return 'v291ResolvedConflicts:'+gid;}
+async function closeVerifiedConflict(op,r,gid){
+  if(!syncOpMatchesRemote(op,r)||!gid)return false;
+  const d=await openSyncDB();
+  return new Promise((resolve,reject)=>{
+    const tx=d.transaction(['conflicts','meta'],'readwrite');
+    const conflicts=tx.objectStore('conflicts'), meta=tx.objectStore('meta');
+    let moved=false;
+    tx.oncomplete=()=>{d.close();resolve(moved);};
+    tx.onabort=()=>{d.close();reject(tx.error||new Error('Archivage interrompu'));};
+    const request=conflicts.get(op.key);
+    request.onsuccess=()=>{
+      const current=request.result;
+      if(!current||stableCloudJSON(current)!==stableCloudJSON(op))return;
+      const key=recoveryHistoryKey(gid), history=meta.get(key);
+      history.onsuccess=()=>{
+        const list=history.result?.value??[];
+        if(!Array.isArray(list)){tx.abort();return;}
+        meta.put({key,value:[...list,{...current,resolvedAt:new Date().toISOString(),
+          resolution:'Données identiques au serveur',serverVersion:r.version,greenhouseId:gid}]});
+        conflicts.delete(op.key);
+        moved=true;
+      };
+    };
+  });
+}
+async function skipIdenticalQueueOp(op,r){
+  if(!syncOpMatchesRemote(op,r))return false;
+  const d=await openSyncDB();
+  return new Promise((resolve,reject)=>{
+    const tx=d.transaction('queue','readwrite'), store=tx.objectStore('queue');
+    let removed=false;
+    tx.oncomplete=()=>{d.close();resolve(removed);};
+    tx.onabort=()=>{d.close();reject(tx.error||new Error('Vérification de la file interrompue'));};
+    const request=store.get(op.key);
+    request.onsuccess=()=>{
+      if(request.result&&stableCloudJSON(request.result)===stableCloudJSON(op)){
+        store.delete(op.key);removed=true;
+      }
+    };
+  });
+}
+async function auditSyncRecovery(rows){
+  const gid=cloud.greenhouseId;
+  if(!cloud.session||!gid||localStorage.getItem(CLOUD_LINK_KEY)!==gid||!Array.isArray(rows))return;
+  try{
+    const remote=new Map(rows.map(r=>[r.entity_type+'|'+r.record_key,r]));
+    const active=await idbAll('conflicts');
+    for(const op of active){
+      if(cloud.greenhouseId!==gid||!cloud.session||localStorage.getItem(CLOUD_LINK_KEY)!==gid)return;
+      const r=remote.get(op.key);
+      if(syncOpMatchesRemote(op,r))await closeVerifiedConflict(op,r,gid);
+    }
+    const legacy=await idbAll('legacyQueue');
+    const history=await metaGet(recoveryHistoryKey(gid),[]);
+    const stats={identical:0,different:0,missing:0};
+    for(const op of legacy)stats[syncRecoveryStatus(op,remote.get(op.key))]++;
+    const remaining=await idbAll('conflicts');
+    if(cloud.greenhouseId!==gid||!cloud.session)return;
+    cloud.hasLegacyQueue=legacy.length;
+    cloud.hasConflicts=remaining.length;
+    cloud.recoveryAudit={...stats,resolved:Array.isArray(history)?history.length:0,
+      conflicts:remaining.map(op=>({type:op.entity_type,key:op.record_key,reason:op.reason})),
+      checkedAt:new Date().toISOString()};
+  }catch(e){cloud.recoveryAudit=null;console.warn('Audit de récupération indisponible',e);}
+}
+
 async function exportSyncRecovery(){
   const old=await idbAll('legacyQueue');
   const conflicts=await idbAll('conflicts');
   const file={exportedAt:new Date().toISOString(),version:APP_VERSION,
     notice:'Fichier de diagnostic, ne pas importer directement comme sauvegarde',
-    legacyV24Pending:old,concurrentConflicts:conflicts};
+    legacyV24Pending:old,concurrentConflicts:conflicts,
+    resolvedConflicts:await metaGet(recoveryHistoryKey(cloud.greenhouseId||localStorage.getItem(CLOUD_LINK_KEY)||''),[])};
   downloadJsonObject(file,`gestion-serre-secours-synchronisation-${todayISO()}.json`);
 }
 
@@ -4782,6 +4861,7 @@ function saveSession(s){
 }
 function clearSession(){
   cloud.session=null;cloud.user=null;cloud.greenhouseId='';cloud.role='';cloud.team=[];
+  cloud.recoveryAudit=null;
   cloud.linked=false;localStorage.removeItem(SESSION_KEY);localStorage.removeItem(CLOUD_LINK_KEY);
 }
 
@@ -4898,7 +4978,7 @@ async function fetchRemoteRecords(){
 }
 function emptySharedDb(){
   return {
-    schemaVersion:APP_VERSION,greenhouse:clone(SEED.greenhouse),
+    schemaVersion:SCHEMA_VERSION,greenhouse:clone(SEED.greenhouse),
     blocks:[],varieties:[],cultures:[],chamberHistory:[],harvests:[],inspections:[],tasks:[],
     stock:[],stockMovements:[],sales:[],costs:[],clientRequests:[],waterReadings:[],cropPhotos:[]
   };
@@ -4972,6 +5052,10 @@ async function reconcileUnversionedQueue(rows){
     if(op.expectedVersion!==null&&op.expectedVersion!==undefined)continue;
     const r=remote.get(op.key),baseline=oldBase[op.key],fresh=remoteCanonical[op.key];
     if(r){
+      if(syncOpMatchesRemote(op,r)){
+        await skipIdenticalQueueOp(op,r);
+        continue;
+      }
       if(baseline!==undefined && baseline===fresh){
         op.expectedVersion=Number(r.version);
         await idbPut('queue',op);
@@ -5042,6 +5126,7 @@ async function pullCloud(){
   db=next;
   localStorage.setItem(KEY,JSON.stringify(db));
   await cacheBaseFromRows(rows);
+  await auditSyncRecovery(rows);
   cloud.lastSync=new Date().toISOString();
   await metaSet('lastSync',cloud.lastSync);
   renderAll();
@@ -5145,6 +5230,7 @@ async function connectCloud(){
       if(pending.length) next=applyPendingToDb(next,pending);
       db=next;localStorage.setItem(KEY,JSON.stringify(db));
       await cacheBaseFromRows(rows);
+      if(linkedId===cloud.greenhouseId)await auditSyncRecovery(rows);
       if(cloud.hasConflicts)setSyncState('pending',`${cloud.hasConflicts} conflit(s) conservé(s)`);
       else setSyncState('synced','Serre partagée chargée');
       await refreshActivity();
@@ -5183,12 +5269,24 @@ function renderSyncPanel(){
       html+=`<div class="syncLine"><span class="syncDot ok"></span><b>Synchronisation automatique active</b></div>
         <p class="small muted">Dernière synchronisation : ${cloud.lastSync?new Date(cloud.lastSync).toLocaleString('fr-FR'):'pas encore'}.</p>`;
     }
-    if(cloud.hasLegacyQueue||cloud.hasConflicts){
-      html+=`<div class="cloudWarning"><b>🛟 Protection des données V25</b><br>
+    if(cloud.hasLegacyQueue||cloud.hasConflicts||cloud.recoveryAudit?.resolved){
+      html+=`<div class="cloudWarning"><b>🛟 Protection des données · V29.1</b><br>
         ${cloud.hasLegacyQueue?`${cloud.hasLegacyQueue} ancienne(s) opération(s) V24 mise(s) en sécurité sans envoi automatique.<br>`:''}
         ${cloud.hasConflicts?`${cloud.hasConflicts} conflit(s) d'écriture conservé(s) sans écrasement.<br>`:''}
         Ces données sont archivées localement sur cet appareil : ne videz pas le stockage du navigateur.</div>
         <button class="secondary" onclick="exportSyncRecovery()">⬇ Exporter les données de récupération</button>`;
+    }
+    const audit=cloud.recoveryAudit;
+    if(audit){
+      html+=`<div class="item"><b>Contrôle des archives</b><br>
+        Conflits actifs : ${cloud.hasConflicts}<br>
+        Conflits résolus automatiquement : ${audit.resolved}<br>
+        Anciennes opérations identiques : ${audit.identical}<br>
+        Anciennes opérations divergentes, conservées : ${audit.different}<br>
+        Anciennes opérations sans fiche active correspondante : ${audit.missing}<br>
+        <span class="muted">Archives conservées, aucune réémission automatique. Vérifié le ${esc(new Date(audit.checkedAt).toLocaleString('fr-FR'))}.</span>
+        ${audit.conflicts.map(c=>'<div class="small">'+esc(entityLabel(c.type))+' · '+esc(c.key)+' : '+esc(c.reason||'À vérifier')+'</div>').join('')}
+        </div>`;
     }
     html+=`<div class="toolbar"><button class="secondary" onclick="logout()">Se déconnecter</button></div>`;
   }
