@@ -286,7 +286,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
     <div class="searchBox"><input id="globalSearch" placeholder="ex. L17, Pak choï, Copper Currant, engrais…" oninput="renderUniversalSearch()"></div>
     <div class="toolbar" style="margin-top:9px">
       <button id="dashboardVoiceBtn" class="secondary voiceBtn" type="button" onclick="startSmartVoice()">🎙️ Assistant vocal</button>
-      <span class="small muted">Dis « L14 déplace vers S31 », « récolte 350 grammes S24 »…</span>
+      <button class="secondary fit" onclick="openVoiceReview('smart')">⌨ Saisir / corriger</button><span class="small muted">Dis « L14 vers S31 », « récolte 350 grammes S24 »…</span>
     </div>
     <div id="dashboardVoiceStatus" class="voiceTranscript" role="status" aria-live="polite">Appuie sur le micro et annonce le code d'une chambre.</div>
     <div id="globalSearchResults" class="searchResults"></div>
@@ -316,7 +316,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
     <div class="toolbar" style="margin-top:8px"><button class="secondary fit" onclick="show('cultures')">Voir les cultures</button></div>
     <div id="forecastDashboard"></div>
   </details>
-  <div class="card"><div class="row"><h3>💧 Bassin</h3><button class="secondary fit" onclick="openWaterReading()">＋ Relevé</button></div><div id="waterDashboard"></div></div>
+  <div class="card"><div class="row"><h3>💧 Bassin</h3><button class="secondary fit" onclick="openWaterReading()">＋ Relevé</button></div><div id="waterDashboard"></div><button style="width:100%;margin-top:9px" data-water-timer onclick="openWaterTimer()">⏱ Chronométrer un apport d’eau</button></div>
   <div class="card"><div class="row"><h3>Récoltes</h3><button class="secondary fit" onclick="show('harvests')">Analyser</button></div><div id="harvestSummary"></div></div>
   <div class="card"><h3>Occupation des GrowStream</h3><div id="occupancySummary"></div></div>
   <div class="card">
@@ -333,7 +333,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
     <div class="assistantTitle">🎙️ Assistant vocal terrain <span class="proBadge">PRO</span></div>
     <p class="small muted">« L14 déplace vers S31 », « ouvre S24 » ou « L quinze » depuis n'importe quel écran. Pendant une tournée : « RAS », « problème pucerons », « récolte 2 kilos 400 », « suivant » ou « précédente ».</p>
     <div class="toolbar">
-      <button id="fieldVoiceBtn" class="voiceBtn" onclick="startVoiceAssistant()">🎙️ Écouter</button>
+      <button id="fieldVoiceBtn" class="voiceBtn" onclick="startVoiceAssistant()">🎙️ Écouter</button><button class="secondary fit" onclick="openVoiceReview('smart')">⌨ Saisir / corriger</button>
       <label class="small" style="display:flex;align-items:center;gap:7px"><input id="voiceFeedbackToggle" type="checkbox" style="width:auto" onchange="setVoiceFeedback(this.checked)"> Confirmation vocale</label>
     </div>
     <div id="fieldVoiceStatus" class="voiceTranscript">Assistant prêt. La voix accélère le travail, les boutons restent toujours disponibles.</div>
@@ -349,7 +349,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
     </div>
     <p class="small muted">Les QR L01 à L56 et S01 à S60 ouvrent directement la chambre correspondante. Le scan fonctionne aussi hors ligne si le navigateur prend en charge la détection QR.</p>
   </div>
-  <div class="card"><div class="row"><h3>💧 Journal du bassin</h3><button class="secondary fit" onclick="openWaterReading()">＋ Relevé</button></div><div id="waterField"></div></div>
+  <div class="card"><div class="row"><h3>💧 Journal du bassin</h3><button class="secondary fit" onclick="openWaterReading()">＋ Relevé</button></div><div id="waterField"></div><button style="width:100%;margin-top:9px" data-water-timer onclick="openWaterTimer()">⏱ Chronométrer un apport d’eau</button></div>
   <div class="card"><h3>Récoltes récentes</h3><div id="harvestList"></div></div>
   <div class="card"><h3>Dernières observations de tournée</h3><div id="inspectionList"></div></div>
 </section>
@@ -510,7 +510,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
   </div>
 
   <details class="card v21Panel"><summary>💧 Historique de nutrition et alertes</summary>
-    <div class="toolbar"><button onclick="openWaterReading()">＋ Saisir un relevé</button><button class="secondary" onclick="openWaterThresholds()">Seuils</button></div>
+    <div class="toolbar"><button onclick="openWaterReading()">＋ Saisir un relevé</button><button class="secondary" onclick="openWaterThresholds()">Seuils</button><button data-water-timer onclick="openWaterTimer()">⏱ Apport d’eau</button></div>
     <div id="waterHistory"></div>
   </details>
   <details class="card v21Panel"><summary>📷 Galerie des cultures</summary>
@@ -529,7 +529,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
 
   <div class="card">
     <div class="row"><h3>Mises à jour</h3><button class="secondary fit" onclick="checkForUpdate(true)">↻ Vérifier</button></div>
-    <div id="updateStatus" class="muted">Gestion Serre V29.2 · assistant commercial local.</div>
+    <div id="updateStatus" class="muted">Gestion Serre V29.3 · chronomètre du bassin et commandes vocales.</div>
   </div>
 
   <div class="card">
@@ -606,7 +606,7 @@ button.waitingYellow{background:#e3b341;color:#3d3000}
    ========================================================= */
 
 // ---------- 1. CONFIGURATION / DONNÉES ----------
-const APP_VERSION = 29.2;
+const APP_VERSION = 29.3;
 const SCHEMA_VERSION = 29; // Correctif sans modification du format partagé
 const KEY = 'gestion_serre_v1';                // conservée pour garder les données existantes
 const LEGACY_KEY = 'en_o_des_cretes_v1';
@@ -1036,7 +1036,7 @@ function serializableModalFields(){
 function currentWorkspaceState(){
   const modalEl=getEl('modal'), sheet=getEl('sheet');
   const modalOpen=!!modalEl?.classList.contains('open');
-  const modalHtml=modalOpen && sheet && !sheet.querySelector('#qrReader') ? sheet.innerHTML : '';
+  const modalHtml=modalOpen && sheet && !sheet.querySelector('#qrReader, #waterTimerPanel, #voiceReviewPanel') ? sheet.innerHTML : '';
   return {
     savedAt:new Date().toISOString(),
     view:currentView(),
@@ -2184,6 +2184,17 @@ function spokenChamberNumber(words){
   if(next in units && units[next]<10)return base+units[next];
   return base;
 }
+function parseExactSpokenChamber(raw){
+  const t=normalizeVoiceText(raw).replace(/[-–—]/g,' ').replace(/\s+/g,' ').trim();
+  const m=t.match(/^(s|esse|ess|est|l|elle|aile)(?:\s+|(?=\d))(\d{1,3}|[a-z ]+)$/);
+  if(!m)return null;
+  const prefix=['s','esse','ess','est'].includes(m[1])?'S':'L',words=m[2].split(' ');
+  let n=null;
+  if(/^\d+$/.test(m[2]))n=Number(m[2]);
+  else if(/^(?:un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|dix (?:sept|huit|neuf)|(?:vingt|trente|quarante|cinquante|soixante)(?: (?:et un|un|deux|trois|quatre|cinq|six|sept|huit|neuf))?)$/.test(m[2]))n=spokenChamberNumber(words);
+  const block=db.blocks.find(b=>String(blockPrefix(b.id)).toUpperCase()===prefix);
+  return block&&Number.isInteger(n)&&n>=1&&n<=Number(block.chambers||0)&&!(words[0]==='soixante'&&words.length>1)?{blockId:block.id,n}:null;
+}
 function parseSpokenChamber(raw){
   const direct=parseChamberCode(raw);
   if(direct)return direct;
@@ -2247,9 +2258,65 @@ function parseVoiceHarvest(text){
   if(m) return {qty:Number(m[1].replace(',','.')),unit:'kg'};
   return {qty:0,unit:'kg'};
 }
-function startRecognition({onResult,onError,prompt='Parle maintenant…'}={}){
+// V29.3 — plusieurs hypothèses de reconnaissance ; aucune interprétation ambiguë n’est exécutée.
+let voiceReview=null,lastVoiceText='';
+function commandVoiceText(raw){return normalizeVoiceText(raw).replace(/\bp h\b/g,'ph').replace(/\be c\b/g,'ec').replace(/^(?:peux tu |tu peux |s il te plait )/,'').replace(/\s+s il te plait$/,'');}
+function voiceTourContext(){return tourState?.chambers?.[tourState.index]!==undefined?`${tourState.blockId}:${tourState.chambers[tourState.index]}`:'';}
+function voiceCommandKey(transcript,mode){
+  const t=commandVoiceText(transcript);
+  if(!t)return '';
+  const move=parseVoiceTransfer(transcript);
+  if(move){const from=parseExactSpokenChamber(move.from),to=parseExactSpokenChamber(move.to);return from&&to&&move.qty>0?`move:${from.blockId}:${from.n}:${to.blockId}:${to.n}:${move.qty}:${move.short}`:'';}
+  if(/^(?:deplace|deplacer|transfere|transferer)\b|\bvers\b/.test(t))return '';
+  if(mode==='smart'&&/^(?:ouvre |ouvrir |lance |demarre )?(?:le )?(?:chrono(?:metre)?|apport d eau|remplissage)(?: du bassin)?$/.test(t))return 'water-timer';
+  if(mode==='smart'&&/demande client|commande client|^noter demande/.test(t))return 'client';
+  if(mode==='smart'&&(/releve|bassin/.test(t)||(/\bph\b/.test(t)&&/\bec\b/.test(t))))return 'water:'+t;
+  if(/\brecolte(?:r)?\b/.test(t)){const found=voiceHarvestChambers(t);return (found.length===1||(mode==='tour'&&found.length===0))?'harvest:'+t:'';}
+  if(mode==='tour'){
+    if(/^(ras|r a s|rien a signaler|rien signaler)$/.test(t))return 'ras';
+    if(/^(?:chambre )?suivant[e]?$/.test(t))return 'next';
+    if(/^(?:chambre )?precedent[e]?$/.test(t))return 'back';
+    if(/^(probleme|observation|note)\b/.test(t))return 'note:'+t;
+  }
+  const ch=parseExactSpokenChamber(t.replace(/^(?:(?:ouvre|ouvrir|affiche|afficher|va a|aller a)\s+)?(?:(?:la )?chambre\s+)?/,''));
+  return ch?`chamber:${ch.blockId}:${ch.n}`:'';
+}
+function voiceHarvestChambers(text){
+  const hits=[],t=commandVoiceText(text).replace(/[-–—]/g,' ');
+  const re=/(?:^|\s)(s|esse|ess|est|l|elle|aile)(?:\s+|(?=\d))(\d{1,3}|(?:dix (?:sept|huit|neuf)|(?:vingt|trente|quarante|cinquante|soixante)(?: (?:et un|un|deux|trois|quatre|cinq|six|sept|huit|neuf))?|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize))(?=\s|$)/g;
+  for(const m of t.matchAll(re)){const c=parseExactSpokenChamber(m[1]+' '+m[2]);if(c)hits.push(c);}
+  return hits.filter((c,i)=>hits.findIndex(x=>x.blockId===c.blockId&&x.n===c.n)===i);
+}
+function openVoiceReview(mode='smart',alternatives=[],context=voiceTourContext()){
+  const options=[...new Set(alternatives.filter(Boolean))].slice(0,5);
+  voiceReview={mode,context,options};
+  modal(`<div id="voiceReviewPanel"><h2>🎙️ Vérifier la commande</h2><p class="small muted">${options.length?'Choisis ou corrige la phrase entendue avant de lancer la commande.':'Écris la commande, ou utilise la dictée de ton clavier.'}</p>
+    ${options.map((v,i)=>`<button class="secondary" style="display:block;width:100%;text-align:left;margin-bottom:5px" onclick="chooseVoiceAlternative(${i})">${esc(v)}</button>`).join('')}
+    <label>Commande</label><input id="voiceReviewText" value="${esc(options[0]||lastVoiceText)}" placeholder="Ex. L14 vers S31" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();submitVoiceReview()}">
+    <p class="small muted">${mode==='tour'?'Ex. RAS, problème pucerons, suivant, récolte 350 grammes.':'Ex. ouvre L quinze, L14 vers S31, récolte 350 grammes S24, chronomètre du bassin.'}</p>
+    <div class="toolbar"><button onclick="submitVoiceReview()">Utiliser cette commande</button><button class="secondary" onclick="cancelVoiceReview()">Annuler</button></div></div>`);
+}
+function chooseVoiceAlternative(i){if(voiceReview?.options[i])getEl('voiceReviewText').value=voiceReview.options[i];}
+function cancelVoiceReview(){const review=voiceReview;voiceReview=null;if(review?.mode==='tour'&&review.context===voiceTourContext())showTourStep();else closeModal();}
+function submitVoiceReview(){
+  const r=voiceReview,text=getEl('voiceReviewText')?.value.trim();if(!r||!text)return;
+  if(!voiceCommandKey(text,r.mode)){alert('Commande encore non reconnue. Corrige-la ou utilise les boutons tactiles.');return;}
+  if(r.mode==='tour'&&r.context!==voiceTourContext()){alert('La chambre de tournée a changé. Relance la commande.');cancelVoiceReview();return;}
+  lastVoiceText=text;voiceReview=null;
+  if(r.mode==='tour'){showTourStep();handleTourVoiceCommand(text);}else{closeModal();handleSmartVoice(text);}
+}
+function handleVoiceAlternatives(values,mode,onResult,context){
+  const texts=[...new Set(values.filter(Boolean))];if(!texts.length)return;
+  lastVoiceText=texts[0];
+  if(mode==='tour'&&(context!==voiceTourContext()||!getEl('modal')?.classList.contains('open')||!getEl('tourVoiceBtn'))){setVoiceStatus('La tournée n’est plus ouverte. Relance la commande.');return;}
+  const first=voiceCommandKey(texts[0],mode),keys=[...new Set(texts.map(x=>voiceCommandKey(x,mode)).filter(Boolean))];
+  if(!first||keys.length>1){openVoiceReview(mode,texts,context);return;}
+  onResult?.(texts[0]);
+}
+function startRecognition({onResult,onError,prompt='Parle maintenant…',commandMode=null}={}){
   const Ctor=SpeechRecognitionCtor();
   if(!Ctor){
+    if(commandMode){openVoiceReview(commandMode);return;}
     alert("La reconnaissance vocale n'est pas disponible sur ce navigateur. Essaie Chrome Android à jour ou utilise les boutons.");
     return;
   }
@@ -2259,44 +2326,51 @@ function startRecognition({onResult,onError,prompt='Parle maintenant…'}={}){
   rec.lang=VOICE_LANG;
   rec.continuous=false;
   rec.interimResults=false;
-  rec.maxAlternatives=1;
+  rec.maxAlternatives=commandMode?5:1;
+  const context=voiceTourContext();
   voiceListening=true;
   setVoiceStatus(prompt);
   updateVoiceUI();
 
   rec.onresult=e=>{
-    const transcript=e.results?.[0]?.[0]?.transcript||'';
+    if(activeRecognition!==rec)return;
+    const list=e.results?.[e.resultIndex||0],texts=Array.from(list||[],a=>a.transcript||'');
+    const transcript=texts[0]||'';
     setVoiceStatus(`Entendu : « ${transcript} »`);
-    onResult?.(transcript);
+    if(commandMode)handleVoiceAlternatives(texts,commandMode,onResult,context);else onResult?.(transcript);
   };
   rec.onerror=e=>{
+    if(activeRecognition!==rec)return;
     const msg=e.error==='not-allowed'?'Autorisation micro refusée. Active le micro pour Gestion Serre.':
       e.error==='no-speech'?'Je n’ai rien entendu. Tu peux réessayer.':
+      e.error==='network'?'Le service vocal du navigateur nécessite parfois une connexion. Utilise la saisie de commande.':
       `Reconnaissance vocale indisponible (${e.error||'erreur'}).`;
     setVoiceStatus(msg);
     onError?.(e);
+    if(commandMode&&e.error!=='aborted')openVoiceReview(commandMode,[],context);
   };
   rec.onend=()=>{
+    if(activeRecognition!==rec)return;
     voiceListening=false; activeRecognition=null; updateVoiceUI();
   };
-  try{rec.start()}catch(e){voiceListening=false;activeRecognition=null;updateVoiceUI();setVoiceStatus('Impossible de démarrer le micro.')}
+  try{rec.start()}catch(e){voiceListening=false;activeRecognition=null;updateVoiceUI();setVoiceStatus('Impossible de démarrer le micro.');if(commandMode)openVoiceReview(commandMode,[],context);}
 }
 function startVoiceAssistant(){
-  if(!tourState?.chambers?.length || tourState.index>=tourState.chambers.length){
-    startChamberVoiceNavigation();
+  if(!getEl('modal')?.classList.contains('open')||!getEl('tourVoiceBtn')||!tourState?.chambers?.length||tourState.index>=tourState.chambers.length){
+    startSmartVoice();
     return;
   }
   startRecognition({
-    prompt:`J’écoute pour ${chamberCode(tourState.blockId,tourState.chambers[tourState.index])}…`,
+    commandMode:'tour',prompt:`J’écoute pour ${chamberCode(tourState.blockId,tourState.chambers[tourState.index])}…`,
     onResult:handleTourVoiceCommand
   });
 }
 function handleTourVoiceCommand(transcript){
-  const t=normalizeVoiceText(transcript);
+  const t=commandVoiceText(transcript);
   if(!t) return;
   if(handleVoiceTransfer(transcript))return;
   const destination=parseSpokenChamber(transcript);
-  if(destination){
+  if(destination&&voiceCommandKey(transcript,'tour').startsWith('chamber:')){
     voiceAcknowledge(`Chambre ${chamberCode(destination.blockId,destination.n)}`);
     openChamberByCode(chamberCode(destination.blockId,destination.n));
     return;
@@ -2333,6 +2407,8 @@ function handleTourVoiceCommand(transcript){
     return;
   }
   if(t.startsWith('recolte')||t.includes(' recolte ')){
+    const explicit=voiceHarvestChambers(t);
+    if(explicit.length===1&&(explicit[0].blockId!==tourState.blockId||explicit[0].n!==tourState.chambers[tourState.index])){handleSmartVoice(transcript);return;}
     openHarvestFromTourVoice(transcript); return;
   }
   if(t.includes('ouvrir recolte')){
@@ -2926,7 +3002,7 @@ function showTourStep(){
     <div class="small">${occ.map(x=>`${esc(varietyName(x.culture.varietyId))} · ${x.allocation.qty}`).join('<br>')||'<span class="muted">Chambre libre</span>'}</div>
     <div class="bigActions"><button onclick="tourRAS()">✓ RAS</button><button class="secondary" onclick="openTourObservation('Observation')">📝 Observation</button><button class="danger" onclick="openTourObservation('Problème')">⚠ Problème</button><button class="secondary" onclick="openHarvestFromTour()">⚖ Récolte</button></div>
     <div class="assistantCard" style="margin-top:10px">
-      <button id="tourVoiceBtn" class="voiceBtn" style="width:100%" onclick="startVoiceAssistant()">🎙️ Écouter</button>
+      <button id="tourVoiceBtn" class="voiceBtn" style="width:100%" onclick="startVoiceAssistant()">🎙️ Écouter</button><button class="secondary" onclick="openVoiceReview('tour')">⌨ Saisir / corriger</button>
       <div id="tourVoiceStatus" class="voiceTranscript">Dis « RAS », « problème… », « observation… », « récolte… », « suivant » ou « précédente ».</div>
     </div>
     <div class="toolbar"><button class="secondary" onclick="tourBack()" ${tourState.index===0?'disabled':''}>← Précédente</button><button class="secondary" onclick="tourNext()">Passer →</button><button class="secondary" onclick="closeModal()">Quitter</button></div>`);
@@ -3780,7 +3856,7 @@ function saveWaterReading(editId=''){
   if([ph,ec,temp,addedWater].some(n=>n!==null&&!Number.isFinite(n))|| (ph!==null&&(ph<0||ph>14)) || (ec!==null&&ec<0)|| (addedWater!==null&&addedWater<0)){
     alert('Vérifie les valeurs saisies (pH entre 0 et 14, EC et volume positifs).');return;
   }
-  if(ph===null&&ec===null&&temp===null&&!getEl('wNotes').value.trim()){alert('Saisis au moins une mesure ou une observation.');return;}
+  if(ph===null&&ec===null&&temp===null&&addedWater===null&&!getEl('wNotes').value.trim()){alert('Saisis au moins une mesure, un volume d’eau ou une observation.');return;}
   const r=editId?db.waterReadings.find(x=>x.id===editId):null;
   const data={date:getEl('wDate').value||todayISO(),time:getEl('wTime').value||'12:00',ph,ec,temp,addedWater,
     notes:getEl('wNotes').value.trim(),updatedAt:new Date().toISOString()};
@@ -3795,14 +3871,93 @@ function waterAlerts(r,previous){
   if(previous&&r.ph!=null&&previous.ph!=null&&Math.abs(r.ph-previous.ph)>=0.4)alerts.push(`variation pH ${Number(r.ph-previous.ph).toFixed(2)}`);
   return alerts;
 }
+// V29.3 — Chronomètre local résistant à la mise en veille, sans nouvelle collection synchronisée.
+const WATER_TIMER_DEFAULT_FLOW=600/22.09;
+const WATER_TIMER_KEY='gestion_serre_v293_water_timer';
+let waterTimerTicker=null;
+function waterTimerStorageKey(){return `${WATER_TIMER_KEY}:${cloud.greenhouseId||localStorage.getItem(CLOUD_LINK_KEY)||'local'}:${cloud.user?.id||'local'}`;}
+function waterTimerState(){
+  const t=jsonPreference(waterTimerStorageKey(),null);
+  return t&&typeof t.id==='string'&&Number.isFinite(t.startedAt)&&Number.isFinite(t.flow)&&t.flow>0&&(t.stoppedAt===null||Number.isFinite(t.stoppedAt))?t:null;
+}
+function waterTimerFlow(){const v=Number(jsonPreference(waterTimerStorageKey()+':flow',WATER_TIMER_DEFAULT_FLOW));return Number.isFinite(v)&&v>0?v:WATER_TIMER_DEFAULT_FLOW;}
+function waterTimerSeconds(t,now=Date.now()){return Math.max(0,((t.stoppedAt??now)-t.startedAt)/1000);}
+function waterTimerLitres(t,now=Date.now()){return waterTimerSeconds(t,now)*t.flow/60;}
+function waterTimerFormat(seconds){const n=Math.max(0,Math.floor(seconds));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':');}
+function waterTimerWrite(t){try{if(t)localStorage.setItem(waterTimerStorageKey(),JSON.stringify(t));else localStorage.removeItem(waterTimerStorageKey());return true;}catch(_){alert('Impossible de conserver le chronomètre sur cet appareil. Vérifie le stockage local.');return false;}}
+function refreshWaterTimerButtons(){
+  const t=waterTimerState();
+  document.querySelectorAll('[data-water-timer]').forEach(btn=>{btn.textContent=t?(t.stoppedAt===null?'⏱ Apport en cours · Ouvrir':'⏱ Apport à enregistrer'):'⏱ Chronométrer un apport d’eau';});
+}
+function openWaterTimer(){
+  const t=waterTimerState();
+  const running=t&&t.stoppedAt===null,stopped=t&&!running;
+  modal(`<div id="waterTimerPanel"><h2>💧 Chronomètre du bassin</h2>
+    <p class="small muted">Mesure de référence : 10 L en 22,09 s (27,16 L/min). Ce volume est une estimation, à ouverture et pression d’eau identiques. L’application ne commande pas la vanne.</p>
+    <label>Débit (L/min)</label><input id="waterTimerFlow" type="number" inputmode="decimal" min="0.01" max="1000" step="0.01" value="${(t?.flow??waterTimerFlow()).toFixed(2)}" ${t?'disabled':''}>
+    <div style="background:var(--accent);border-radius:14px;padding:15px;text-align:center;margin:12px 0">
+      <div class="small muted">${running?'Remplissage en cours':stopped?'Remplissage terminé':'Prêt à démarrer'}</div>
+      <div id="waterTimerClock" style="font-size:36px;font-weight:800;font-variant-numeric:tabular-nums">00:00:00</div>
+      <div id="waterTimerVolume" style="font-size:28px;font-weight:800;color:var(--green)">0 L</div>
+    </div>
+    ${!t?'<button style="width:100%;padding:14px" onclick="startWaterTimer()">▶ Démarrer à l’ouverture de la vanne</button>':running?'<button class="danger" style="width:100%;padding:14px" onclick="stopWaterTimer()">■ Arrêter à la fermeture de la vanne</button>':'<button style="width:100%;padding:14px" onclick="saveWaterTimer()">✓ Enregistrer cet apport</button>'}
+    <p class="small muted">${running?'Le temps continue même si tu fermes cet écran ou mets le téléphone en veille. Reviens ici pour arrêter le compteur.':stopped?'Vérifie le volume avant de l’enregistrer. Il figurera dans l’historique du bassin et suivra la synchronisation habituelle.':'Le chronomètre est local à cet appareil jusqu’à l’enregistrement de l’apport.'}</p>
+    <div class="toolbar"><button class="secondary" onclick="closeModal()">Fermer l’écran</button>${t?'<button class="secondary" onclick="cancelWaterTimer()">Abandonner la mesure</button>':''}</div></div>`);
+  clearInterval(waterTimerTicker);updateWaterTimerDisplay();
+  if(running)waterTimerTicker=setInterval(updateWaterTimerDisplay,250);
+  refreshWaterTimerButtons();
+}
+function updateWaterTimerDisplay(){
+  if(!getEl('modal')?.classList.contains('open')||!getEl('waterTimerClock')){clearInterval(waterTimerTicker);return;}
+  const t=waterTimerState();
+  getEl('waterTimerClock').textContent=waterTimerFormat(t?waterTimerSeconds(t):0);
+  getEl('waterTimerVolume').textContent=(t?Math.round(waterTimerLitres(t)):0).toLocaleString('fr-FR')+' L';
+}
+function startWaterTimer(){
+  if(waterTimerState()){openWaterTimer();return;}
+  const flow=readOptionalNumber('waterTimerFlow');
+  if(flow===null||!Number.isFinite(flow)||flow<=0||flow>1000){alert('Indique un débit compris entre 0 et 1 000 L/min.');return;}
+  const t={id:uid('water'),startedAt:Date.now(),stoppedAt:null,flow};
+  if(!waterTimerWrite(t))return;
+  try{localStorage.setItem(waterTimerStorageKey()+':flow',JSON.stringify(flow));}catch(_){}
+  openWaterTimer();
+}
+function stopWaterTimer(){
+  const t=waterTimerState();if(!t||t.stoppedAt!==null){openWaterTimer();return;}
+  if(waterTimerWrite({...t,stoppedAt:Date.now()}))openWaterTimer();
+}
+function cancelWaterTimer(){
+  if(!confirm('Abandonner cette mesure sans enregistrer le volume ?'))return;
+  if(waterTimerWrite(null))openWaterTimer();
+}
+function saveWaterTimer(){
+  const t=waterTimerState();if(!t||t.stoppedAt===null)return;
+  const seconds=waterTimerSeconds(t),volume=Math.round(waterTimerLitres(t));
+  if(!Number.isFinite(volume)||volume<=0){alert('Volume nul ou invalide. Recommence la mesure.');return;}
+  if(db.waterReadings.some(r=>r.id===t.id)){waterTimerWrite(null);closeModal();renderWaterDashboard();return;}
+  const ended=new Date(t.stoppedAt),time=`${String(ended.getHours()).padStart(2,'0')}:${String(ended.getMinutes()).padStart(2,'0')}`;
+  const record={id:t.id,date:localISODate(ended),time,ph:null,ec:null,temp:null,addedWater:volume,
+    notes:`Apport chronométré : ${waterTimerFormat(seconds)} à ${t.flow.toLocaleString('fr-FR',{maximumFractionDigits:2})} L/min (volume estimé).`,updatedAt:new Date().toISOString()};
+  db.waterReadings.push(record);
+  try{persist({message:`Apport de ${volume} L enregistré`});}
+  catch(e){
+    const saved=jsonPreference(KEY,null)?.waterReadings?.some(r=>r.id===t.id);
+    if(!saved)db.waterReadings=db.waterReadings.filter(r=>r.id!==t.id);
+    alert('Enregistrement interrompu. Le chronomètre est conservé ; réouvre-le pour vérifier.');return;
+  }
+  waterTimerWrite(null);closeModal();renderWaterDashboard();
+}
 function sortedWaterReadings(){return [...db.waterReadings].sort((a,b)=>`${b.date||''}T${b.time||''}`.localeCompare(`${a.date||''}T${a.time||''}`));}
 function formatReading(r){return `pH ${r.ph==null?'—':Number(r.ph).toLocaleString('fr-FR')} · EC ${r.ec==null?'—':Number(r.ec).toLocaleString('fr-FR')} · ${r.temp==null?'—':Number(r.temp).toLocaleString('fr-FR')+' °C'}`;}
 function renderWaterDashboard(){
-  const latest=sortedWaterReadings(),r=latest[0],prev=latest[1],warnings=r?waterAlerts(r,prev):[];
+  const all=sortedWaterReadings(),latest=all.filter(r=>r.ph!=null||r.ec!=null||r.temp!=null),r=latest[0],prev=latest.find((x,i)=>i>0&&x.ph!=null),warnings=r?waterAlerts(r,prev):[];
+  const lastWater=all.find(x=>x.addedWater!=null&&Number.isFinite(Number(x.addedWater)));
+  const month=todayISO().slice(0,7),monthWater=all.filter(x=>String(x.date||'').startsWith(month)&&x.addedWater!=null).reduce((sum,x)=>sum+(Number(x.addedWater)||0),0);
   const text=r?`<b>${esc(formatReading(r))}</b><div class="small muted">${fmt(r.date)} à ${esc(r.time||'')}</div>`:
     '<span class="small muted">Aucun relevé. Pense à suivre le pH et l’EC régulièrement.</span>';
   const warn=warnings.length?`<div class="v21Warning">⚠ ${esc(warnings.join(' · '))}</div>`:'';
-  ['waterDashboard','waterField'].forEach(id=>{const el=getEl(id);if(el)el.innerHTML=text+warn;});
+  const water=lastWater?`<div class="small" style="margin-top:8px">Dernier apport : <b>${Number(lastWater.addedWater).toLocaleString('fr-FR')} L</b> · ${fmt(lastWater.date)}<br>Ce mois : <b>${monthWater.toLocaleString('fr-FR')} L</b></div>`:'';
+  ['waterDashboard','waterField'].forEach(id=>{const el=getEl(id);if(el)el.innerHTML=text+warn+water;});refreshWaterTimerButtons();
 }
 function renderWaterHistory(){
   const host=getEl('waterHistory');if(!host)return;
@@ -3887,7 +4042,7 @@ function renderPhotoGallery(){
 // Assistant rapide : aucune opération destructive n'est validée oralement.
 // V23 — transfert vocal express prérempli : aucune action définitive sans confirmation.
 function parseVoiceTransfer(transcript){
-  const t=normalizeVoiceText(transcript);
+  const t=normalizeVoiceText(transcript).replace(/^(?:peux tu |tu peux |s il te plait )/, '').replace(/\s+s il te plait$/, '');
   const verb='(?:deplace|deplacer|transfere|transferer)';
   let match=t.match(new RegExp('^'+verb+'\\s+(\\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\\s+plants?\\s+(?:de |depuis )(.+?)\\s+vers\\s+(.+)$'));
   if(match){
@@ -3896,14 +4051,16 @@ function parseVoiceTransfer(transcript){
   }
   match=t.match(new RegExp('^(.+?)\\s+'+verb+'\\s+vers\\s+(.+)$'));
   if(match)return {qty:1,from:match[1],to:match[2],short:true};
-  match=t.match(new RegExp('^'+verb+'\\s+(?:de |depuis )?(.+?)\\s+vers\\s+(.+)$'));
+  match=t.match(new RegExp('^'+verb+'\\s+(?:de |depuis )?(.+?)\\s+(?:vers|a)\\s+(.+)$'));
   if(match)return {qty:1,from:match[1],to:match[2],short:true};
+  match=t.match(/^(.+?)\s+vers\s+(.+)$/);
+  if(match&&parseExactSpokenChamber(match[1])&&parseExactSpokenChamber(match[2]))return {qty:1,from:match[1],to:match[2],short:true};
   return null;
 }
 function handleVoiceTransfer(transcript){
   const move=parseVoiceTransfer(transcript);
   if(!move)return false;
-  const qty=move.qty,from=parseSpokenChamber(move.from),to=parseSpokenChamber(move.to);
+  const qty=move.qty,from=parseExactSpokenChamber(move.from),to=parseExactSpokenChamber(move.to);
   if(!from||!to||!Number.isInteger(qty)||qty<1){setVoiceStatus('Transfert incomplet. Dis « L14 déplace vers S31 ».');return true;}
   if(from.blockId===to.blockId&&from.n===to.n){setVoiceStatus('Départ et arrivée identiques.');return true;}
   const fromCode=chamberCode(from.blockId,from.n),toCode=chamberCode(to.blockId,to.n);
@@ -3930,12 +4087,13 @@ function handleVoiceTransfer(transcript){
 }
 
 function startSmartVoice(){
-  startRecognition({prompt:'Dis « L14 déplace vers S31 », « déplace 5 plants de S24 vers L14 », « récolte 350 grammes S24 »…',
+  startRecognition({commandMode:'smart',prompt:'Dis « L14 vers S31 », « déplace 5 plants de S24 vers L14 », « récolte 350 grammes S24 »…',
     onResult:handleSmartVoice});
 }
 function handleSmartVoice(transcript){
-  const t=normalizeVoiceText(transcript);
+  const t=commandVoiceText(transcript);
   if(handleVoiceTransfer(transcript))return;
+  if(voiceCommandKey(transcript,'smart')==='water-timer'){openWaterTimer();setVoiceStatus('Chronomètre ouvert. Démarre-le à l’ouverture de la vanne.');return;}
   if(t.includes('demande client')||t.includes('commande client')||t.startsWith('noter demande')){
     openClientRequest();setVoiceStatus('Demande client ouverte. Renseigne le restaurant et les produits.');return;
   }
@@ -3946,8 +4104,9 @@ function handleSmartVoice(transcript){
     if(ec&&getEl('wEc'))getEl('wEc').value=ec[1].replace(' ','.');
     setVoiceStatus('Relevé ouvert, à vérifier avant enregistrement.');return;
   }
-  const ch=parseSpokenChamber(transcript);
-  if((t.includes('recolte')||t.includes('recolter'))&&ch){
+  const harvestChambers=voiceHarvestChambers(t);
+  if((t.includes('recolte')||t.includes('recolter'))&&harvestChambers.length===1){
+    const ch=harvestChambers[0];
     const occ=chamberOccupants(ch.blockId,ch.n).filter(x=>x.culture.status==='Active');
     const matching=occ.filter(({culture})=>t.includes(normalizeVoiceText(varietyName(culture.varietyId))));
     const chosen=matching.length===1?matching[0]:occ.length===1?occ[0]:null;
@@ -3957,7 +4116,8 @@ function handleSmartVoice(transcript){
     if(parsed.qty>0){getEl('hqty').value=parsed.qty;getEl('hunit').value=parsed.unit;}
     setVoiceStatus('Récolte préparée. Vérifie la quantité et la culture, puis enregistre.');return;
   }
-  if(ch){openChamberByCode(chamberCode(ch.blockId,ch.n));return;}
+  const command=voiceCommandKey(transcript,'smart');
+  if(command.startsWith('chamber:')){const [,blockId,n]=command.split(':');openChamberByCode(chamberCode(blockId,Number(n)));return;}
   setVoiceStatus(`Commande non reconnue : « ${transcript} ». Essaie « ouvre S24 », « demande client » ou « récolte 350 grammes S24 ».`);
 }
 
@@ -4382,16 +4542,19 @@ function v29QualityReport(){
     +'\nAucune correction automatique : comparer les plants réellement présents avant toute modification.';
 }
 function v29WaterReport(){
-  const rows=(db.waterReadings||[]).slice().sort((a,b)=>String(b.date||b.createdAt||'').localeCompare(String(a.date||a.createdAt||'')));
-  if(!rows.length)return 'Aucun relevé du bassin enregistré. Ajoute un relevé pH/EC depuis l’accueil pour commencer un suivi.';
+  const all=sortedWaterReadings(),rows=all.filter(r=>r.ph!=null||r.ec!=null||r.temp!=null);
+  const month=todayISO().slice(0,7),monthWater=all.filter(r=>String(r.date||'').startsWith(month)).reduce((sum,r)=>sum+(Number(r.addedWater)||0),0);
+  if(!rows.length)return 'Aucun relevé pH/EC/température enregistré. Apports d’eau ce mois : '+monthWater.toLocaleString('fr-FR')+' L.';
   const last=rows[0],before=rows.find((r,i)=>i>0&&(r.date!==last.date||r.id!==last.id));
   const lines=['Bassin — dernier relevé '+(last.date?fmt(last.date):'date non indiquée')+': pH '+(last.ph??'non mesuré')+', EC '+(last.ec??'non mesurée')+' mS/cm.'];
   if(before){
-    const dp=Number(last.ph)-Number(before.ph),de=Number(last.ec)-Number(before.ec);
+    const comparable=(a,b)=>a!=null&&a!==''&&b!=null&&b!==''&&Number.isFinite(Number(a))&&Number.isFinite(Number(b));
+    const dp=comparable(last.ph,before.ph)?Number(last.ph)-Number(before.ph):NaN,de=comparable(last.ec,before.ec)?Number(last.ec)-Number(before.ec):NaN;
     if(last.ph!==null&&last.ph!==''&&before.ph!==null&&before.ph!==''&&Number.isFinite(dp))lines.push('Évolution du pH depuis le relevé précédent : '+(dp>0?'+':'')+v29Pretty(dp,2)+'.');
     if(last.ec!==null&&last.ec!==''&&before.ec!==null&&before.ec!==''&&Number.isFinite(de))lines.push('Évolution de l’EC : '+(de>0?'+':'')+v29Pretty(de,2)+' mS/cm.');
     if((Number.isFinite(dp)&&Math.abs(dp)>=0.6)||(Number.isFinite(de)&&Math.abs(de)>=0.4))lines.push('⚠ Variation notable : revérifier les mesures et le contexte avant tout ajustement.');
   }
+  lines.push('Apports d’eau enregistrés ce mois : '+monthWater.toLocaleString('fr-FR')+' L.');
   lines.push('Lecture informative seulement : le pH et l’EC ne donnent pas la composition minérale détaillée.');
   return lines.join('\n');
 }
@@ -5603,6 +5766,7 @@ async function init(){
   if(hasSession){
     const linkedId=localStorage.getItem(CLOUD_LINK_KEY)||'';
     if(linkedId){cloud.greenhouseId=linkedId;cloud.linked=true;}
+    refreshWaterTimerButtons();
   }
   startAutoSync();
 
