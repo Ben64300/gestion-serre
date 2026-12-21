@@ -1,3 +1,28 @@
+GESTION SERRE V29.3 — BASSIN ET COMMANDES VOCALES
+=================================================
+
+NOUVEAUTÉS
+- Chronomètre depuis Accueil, Terrain ou Outils > Historique de nutrition.
+- Débit initial 27,16 L/min (seau 10 L en 22,09 s), ajustable sur chaque appareil.
+- Ouvrir la vanne et démarrer ; fermer la vanne et arrêter ; contrôler le volume
+  estimé puis enregistrer. L’application ne commande pas la vanne.
+- Chronomètre conservé sur cet appareil après fermeture ou mise en veille ;
+  mesure synchronisée avec les autres appareils seulement après enregistrement.
+- Apports seuls autorisés ; dernier apport et total mensuel sur le tableau de bord.
+- Commandes vocales : jusqu’à 5 hypothèses selon le navigateur ; correction manuelle
+  ou dictée du clavier en cas d’ambiguïté. « L14 vers S31 » prépare un transfert
+  d’un plant, modifiable et à confirmer. « Chronomètre du bassin » ouvre l’outil.
+- Le moteur vocal intégré au navigateur peut nécessiter Internet. Aucun service
+  payant ni schéma Supabase supplémentaire.
+
+VALIDATION AVANT PUBLICATION
+- Test JavaScript : node tests/v29-3-bassin-voix.test.cjs
+- Essai réel sur Android à prévoir : bruit de serre, coupure 4G, reprise du
+  chronomètre après veille, enregistrement et synchronisation avec PC/Carine.
+- Conserver une sauvegarde et ne pas effacer les données locales.
+
+HISTORIQUE V25 (conservé ci-dessous à titre de référence)
+
 GESTION SERRE V25 — CORRECTION DE LA SYNCHRONISATION
 =================================================
 
